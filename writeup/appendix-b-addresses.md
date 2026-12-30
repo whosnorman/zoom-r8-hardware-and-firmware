@@ -132,7 +132,8 @@ All return 0 on success. Paths look like `A:\R8UTILS\HELLO.BIN`.
 | 0x11F02828, 0x11F02868 | Receive buffer halves: 8 frames × (left, right), 24-bit left-justified in 32 | input = `0x11F02828 + 8 × (8h + f)` | hardware | same, [5](05-hardware.md) |
 | 0x11F028A8, 0x11F02928 | Transmit buffer halves: 8 frames × 4 words: serializer 2 L, serializer 4 L, serializer 2 R, serializer 4 R | words 0, 2 = headphones; 1, 3 = line out | hardware | same |
 | 0xC0700A88 | Fader law: 128 × u16, 8192 = unity (100 = 0 dB, 127 = +12 dB) | our `fadergain.h` is built from its breakpoints | firmware | [5](05-hardware.md), `cbuild/forth/fadergain.h` |
-| 0xC0603210 | LED bitmap the LCD task sends with panel command `89` | none | firmware | [Appendix A](appendix-a-panel-protocol.md) |
+| 0xC0603208 | Panel LED state, 8 bytes in the layout of panel command `88`; the function at 0xC07BB858 copies it into the message and calls the panel send routine at 0xC07BB8C8 | `tools/orangeleds.py` patches that call (simulated; not yet run on hardware) | firmware | [Appendix A](appendix-a-panel-protocol.md) |
+| 0xC0603210 | Bitmap the LCD task sends with panel command `89` (effect unknown; the function after the one above) | none | firmware | [Appendix A](appendix-a-panel-protocol.md) |
 | near 0xC0748B80 | Beat timer that toggles the TEMPO LED (GP7[9]) | none | firmware | — |
 
 Round trip line out → inputs, measured from the block written to the block read in the same hook call: 47 frames (hardware).

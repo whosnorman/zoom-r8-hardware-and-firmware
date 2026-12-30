@@ -302,6 +302,14 @@ def dec_L(I, w, s, dst, src2, src1, x):
     op = (w >> 5) & 0x7f
     I.unit = f'L{s + 1}' + ('X' if x else '')
     d = ridx(s, dst)
+    if op == 0b0001100:                                                       # ADDSUB src1,src2,dst_o:dst_e (C64x+)
+        a1, a2 = ridx(s, src1), ridx(s ^ x, src2)                             # sum to the odd register, difference to the even
+        I.mn, I.ops = 'ADDSUB', [rname(a1), rname(a2), f'{rname(d | 1)}:{rname(d & ~1)}']
+        def ex(sim, R):
+            p, q = R[a1], R[a2]
+            sim.w(d | 1, (p + q) & M32); sim.w(d & ~1, (p - q) & M32)
+        I.ex = ex
+        return I
     if op == 0b0011010:                                                       # unary group
         if src1 == 0b00101:
             v = sx(src2, 5) & M32; I.unit = f'L{s + 1}'
