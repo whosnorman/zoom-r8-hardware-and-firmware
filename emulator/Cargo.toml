@@ -1,0 +1,13 @@
+[package]
+name = "r8emu"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tungstenite = "0.24"
+
+[profile.release]
+debug = 1
+lto = "fat"
+codegen-units = 1
+panic = "abort"

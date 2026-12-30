@@ -1,0 +1,4 @@
+target/
+card.img
+node_modules/
+test/out/

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>R8 emulator</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23262628'/><rect x='3' y='4' width='10' height='6' rx='1' fill='%23f5b100'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="Zoom R8 control surface. Press ? for the keyboard map."></canvas>
+<div id="status" role="status"><i id="dot"></i><span id="statustext">Connecting</span></div>
+<nav id="tools">
+  <button id="b-sound" aria-pressed="false">Sound off</button>
+  <input id="volume" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="Volume">
+  <button id="b-mic" aria-pressed="false">Input off</button>
+  <button id="b-serial" aria-pressed="false">Console</button>
+  <button id="b-help" aria-pressed="false">Keys</button>
+  <button id="b-view">Reset view</button>
+</nav>
+<section id="serial" hidden aria-label="USB serial console">
+  <header><span>USB serial</span><button id="s-break" title="Send Ctrl-C">Ctrl-C</button><button id="s-clear">Clear</button><button id="s-close" aria-label="Close console">Close</button></header>
+  <pre id="s-out"></pre>
+  <form id="s-form"><input id="s-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Send a line" placeholder="Type a line, Enter sends it"></form>
+</section>
+<section id="help" hidden aria-label="Keyboard map"><header><span>Keyboard</span><button id="h-close">Close</button></header><dl id="h-list"></dl>
+<p>Drag faders and the wheel, or scroll over the wheel. A pad hits harder the nearer its middle you press. Drag anywhere else to turn the view.</p></section>
+<script type="module" src="main.js"></script>
+</body>
+</html>
