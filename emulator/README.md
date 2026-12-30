@@ -27,12 +27,29 @@ out and line in, timer 1, the audio clock chip, the watchdog reset, the power sw
 the serial port. The models follow `tools/r8board.py`, `r8sd.py` and `r8usb.py`.
 
 Not emulated: Zoom's firmware (leaving an app restarts the chooser instead), USB mass storage, cache and memory delays,
-the battery, the LCD's slow response (fast movement looks crisper than on the R8), and the input section's knobs and
-switches.
+the battery, and the input section's knobs and switches.
 
 The status line shows how much of the DSP's 360 MHz the program gets. When the computer cannot supply all of it, the
 program runs slower while timers and sound stay on time. Freedoom gets about half on an M1 Max, at 30 pictures a second
 or more.
+
+### The slow LCD
+
+The real screen blurs what moves. The page shows this by default; "Slow LCD on" in the control bar turns it off. Each pixel
+approaches its new state exponentially, with 45 ms for darkening and 50 ms for clearing (`web/slowlcd.js`).
+
+Nobody has measured these. On a real R8, Pong's light 6-pixel ball at 72 to 115 pixels/s leaves at most a fuzzy trail 1 to
+1.5 balls long; with 45 ms the trail fades below 10% after 1.1 to 1.6. The clearing time is a guess. The model does not
+explain why a dark ball on a light screen looked quite faded on the R8 even at 24 pixels/s: it predicts nearly full contrast.
+So prefer light on dark for things that move, and check on the hardware.
+
+In the page, `r8.lcd` holds the exact pixels the program wrote and `r8.panel` what the eye sees (darkness 0 to 255, at
+`y * 128 + x`). Without a browser, `tools/panel.py` records a running emulator and writes PNGs of the slow screen:
+
+```sh
+python3 tools/panel.py record 8088 3 pong.lcd    # 3 seconds; messages to send first, such as key presses, can follow
+python3 tools/panel.py show pong.lcd out         # out/sheet.png and single pictures; times in seconds can follow
+```
 
 ## Tests
 

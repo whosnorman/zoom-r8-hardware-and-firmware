@@ -78,6 +78,26 @@ try {
   check(`the mock's 440 Hz tone plays without clicks (${heard.hz.toFixed(0)} Hz)`, Math.abs(heard.hz - 440) < 6 && heard.peak > .02 && heard.jump < heard.peak * .08, heard);
   const f0 = await p.evaluate("r8.frames") as number; await p.waitForTimeout(1500); const f1 = await p.evaluate("r8.frames") as number;
   check(`idle draws nothing (${f1 - f0} frames)`, f1 - f0 < 3);
+  const shades = () => p.evaluate(() => { const r = (window as any).r8, want = Array.from({ length: 8192 }, (_, i) => (r.lcd[(i >> 10) * 128 + (i & 127)] >> (i >> 7 & 7) & 1) * 255); return Math.max(...Array.from(r.panel as Uint8Array, (v, i) => Math.abs(v - want[i]))); });
+  check("a still picture reaches full contrast", (await shades()) === 0, await shades());
+  const peak: Record<string, number> = {}, tool: Record<string, number> = {};
+  for (const block of ["dark", "light"]) {                       // the same 6 pixel block at 72 pixels/s
+    await p.evaluate(block => (window as any).r8.send({ t: "move", block }), block); await p.waitForTimeout(1500);
+    const rec = join(out, `viewer-${block}.lcd`), shots = join(out, `viewer-${block}`), rows = Bun.$`python3 ${import.meta.dir}/../tools/panel.py record ${port} 2 ${rec}`.quiet();
+    peak[block] = await p.evaluate(light => new Promise<number>(done => { let best = 0; const end = performance.now() + 1500; (function look() { for (const v of (window as any).r8.panel) best = Math.max(best, light ? 255 - v : v); if (performance.now() < end) requestAnimationFrame(look); else done(best / 255); })(); }), block === "light");
+    await p.screenshot({ path: join(out, `viewer-moving-${block}.png`), clip: { x: 640, y: 120, width: 420, height: 320 } }); await rows;
+    await Bun.$`python3 ${import.meta.dir}/../tools/panel.py show ${rec} ${shots}`.quiet();
+    tool[block] = +await Bun.$`python3 -B -c ${`import sys; sys.path.insert(0, sys.argv[1]); import panel
+f = list(panel.RECORD.iter_unpack(open(sys.argv[2], "rb").read())); t = [f[-1][0] * (.75 + i / 200) for i in range(50)]
+print(max(max((1 - v if sys.argv[3] == "light" else v) for v in p) for p in panel.panels(f, t)))`} ${import.meta.dir}/../tools ${rec} ${block}`.text();
+  }
+  const pc = (o: Record<string, number>) => `dark ${(o.dark * 100).toFixed(0)}%, light ${(o.light * 100).toFixed(0)}%`;
+  check(`moving blocks do not reach full contrast (${pc(peak)})`, peak.dark > .72 && peak.dark < .95 && peak.light > .7 && peak.light < .92, peak);
+  check(`tools/panel.py agrees (${pc(tool)})`, Math.abs(tool.dark - peak.dark) < .07 && Math.abs(tool.light - peak.light) < .07, tool);
+  await p.click("#b-lcd"); await p.waitForTimeout(100); check("Slow LCD off shows the exact pixels", (await shades()) === 0 && await p.textContent("#b-lcd") === "Slow LCD off", await shades());
+  await p.click("#b-lcd"); await p.waitForTimeout(100); check("Slow LCD on fades again", (await shades()) > 20, await shades());
+  await p.evaluate(`r8.send({ t: "move", block: "" })`); await p.waitForTimeout(2000);
+  const g0 = await p.evaluate("r8.frames") as number; await p.waitForTimeout(1000); const g1 = await p.evaluate("r8.frames") as number; check(`idle again after movement (${g1 - g0} frames)`, g1 - g0 < 3 && (await shades()) === 0);
   await p.mouse.move(...await at(1268, 33)); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(500);
   check("power off", await p.evaluate("r8.power") === 0); await p.screenshot({ path: join(out, "viewer-off.png") });
   await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(300); check("power on", await p.evaluate("r8.power") === 1);

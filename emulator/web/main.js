@@ -5,21 +5,23 @@ import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
 import { buildDevice, FADER_TOP, FADER_BOTTOM } from './device.js';
 import { FONT6 } from './font6.js';
 import * as audio from './audio.js';
+import { slowLcd } from './slowlcd.js';
 
 const $ = id => document.getElementById(id), canvas = $('view');
 
 // ---------------------------------------------------------------- state and connection
 const r8 = window.r8 = { lcd: new Uint8Array(1024), leds: new Uint8Array(8), pads: 0, gpio: 0, faders: new Uint8Array(9), power: 0, contrast: 16, serial: '', status: { speed: 0, fault: null, usb: 'off' }, connected: false };
-let ws, retry = 250, dev;
+let ws, retry = 250, dev, slow = true;
+const screen = slowLcd();
 function connect() {
   ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`); ws.binaryType = 'arraybuffer';
   ws.onopen = () => { retry = 250; r8.connected = true; showStatus(); };
   ws.onclose = () => { r8.connected = false; releaseAll(); showStatus(); setTimeout(connect, retry); retry = Math.min(retry * 1.6, 4000); };
   const last = []; ws.onmessage = ({ data }) => {
     if (typeof data === 'string') { r8.status = JSON.parse(data); showStatus(); return; }
-    const b = new Uint8Array(data);
+    const b = new Uint8Array(data), first = !last[b[0]];
     if (b[0] < 3) { if (last[b[0]]?.every((v, i) => v === b[i])) return; last[b[0]] = b; }      // nothing new to draw
-    if (b[0] === 1) { r8.contrast = b[1]; r8.lcd.set(b.subarray(2, 1026)); dev?.setLcd(r8.lcd, r8.contrast); invalidate(); }
+    if (b[0] === 1) { r8.contrast = b[1]; r8.lcd.set(b.subarray(2, 1026)); screen.show(r8.lcd, performance.now(), first || !slow); invalidate(); }
     else if (b[0] === 2) {
       r8.power = b[1]; r8.leds = b.slice(2, 10); r8.pads = b[10]; r8.gpio = b[11]; r8.faders = b.slice(12, 21); applyPanel(); showStatus();
     } else if (b[0] === 3) audio.play(b[2] | b[3] << 8, new Int16Array(data.slice(4)));
@@ -35,6 +37,7 @@ Object.defineProperty(r8, 'lcdText', { get() {                      // 8 rows of
     return glyphs.get(hex(0)) ?? glyphs.get(hex(255)) ?? '#';
   }).join('').trimEnd()).join('\n');
 } });
+Object.defineProperty(r8, 'panel', { get() { screen.advance(performance.now()); return Uint8Array.from(screen.level, v => Math.round(v * 255)); } });   // what the eye sees: darkness 0..255 at [y * 128 + x]
 function showStatus() {
   const s = r8.status, el = $('status'), usb = { connected: ', USB connected', open: ', USB console open' }[s.usb] ?? '';
   el.dataset.s = !r8.connected ? 'wait' : s.fault ? 'bad' : 'ok';
@@ -60,10 +63,11 @@ function invalidate(shadows) { if (shadows) moved = true; if (!queued) { queued 
 function frame() {
   queued = false;
   const busy = dev?.animate(); if (busy) moved = true;
+  const fading = screen.advance(performance.now()); dev?.setLcd(screen.level, r8.contrast);
   controls.update();
   if (moved) { renderer.shadowMap.needsUpdate = true; moved = false; }
   renderer.render(scene, camera);
-  if (busy) invalidate();
+  if (busy || fading) invalidate();
 }
 function fit() {                                                     // whole device in view, seen from the player's side
   const portrait = camera.aspect < 1, t = Math.tan(camera.fov * Math.PI / 360), d = Math.max(16.9 / (2 * t * camera.aspect), 12.2 / (2 * t));
@@ -185,6 +189,7 @@ function toggle(id, button, show = $(id).hidden) { $(id).hidden = !show; $(butto
 $('b-serial').onclick = () => toggle('serial', 'b-serial'); $('s-close').onclick = () => toggle('serial', 'b-serial', false);
 $('b-help').onclick = () => toggle('help', 'b-help'); $('h-close').onclick = () => toggle('help', 'b-help', false);
 $('b-view').onclick = fit;
+$('b-lcd').onclick = () => { slow = !slow; $('b-lcd').textContent = slow ? 'Slow LCD on' : 'Slow LCD off'; $('b-lcd').setAttribute('aria-pressed', slow); screen.show(r8.lcd, performance.now(), !slow); invalidate(); };
 let shown = '';
 function serialIn(s) {
   r8.serial = (r8.serial + s).slice(-200000);
@@ -196,7 +201,7 @@ $('s-break').onclick = () => send({ t: 'serial', s: '\x03' }); $('s-clear').oncl
 
 // ---------------------------------------------------------------- go
 connect(); resize(); addEventListener('resize', resize);
-buildDevice(renderer.capabilities.getMaxAnisotropy()).then(d => { dev = d; scene.add(d.root); d.setLcd(r8.lcd, r8.contrast); applyPanel(); fit(); r8.ready = true; });
+buildDevice(renderer.capabilities.getMaxAnisotropy()).then(d => { dev = d; scene.add(d.root); applyPanel(); fit(); r8.ready = true; });
 Object.defineProperty(r8, 'frames', { get: () => renderer.info.render.frame });
 // Page position of a point of the model, for tests.
 r8.project = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };

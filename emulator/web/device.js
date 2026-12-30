@@ -300,7 +300,7 @@ export async function buildDevice(aniso) {
     root, hits, keys, faders, wheel,
     animate: () => tick.map(f => f()).some(Boolean),
     setFader(n, v) { const z = wz(FADER_BOTTOM - v / 127 * (FADER_BOTTOM - FADER_TOP)); if (faders[n].position.z === z) return; faders[n].position.z = z; },
-    setLcd(bytes, contrast) { const d = dots.image.data; for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) d[y * 128 + x] = bytes[(y >> 3) * 128 + x] >> (y & 7) & 1 ? 255 : 0; dots.needsUpdate = true; lcdMat.uniforms.contrast.value = contrast; },
+    setLcd(level, contrast) { const d = dots.image.data; for (let i = 0; i < 8192; i++) d[i] = level[i] * 255 + .5; dots.needsUpdate = true; lcdMat.uniforms.contrast.value = contrast; },
     setPanel({ power, leds: b, pads: p, gpio }) {
       lcdMat.uniforms.power.value = power; back.intensity = power ? 1.1 : 0; powerX = power ? .18 : -.18;
       for (let n = 0; n < 9; n++) { const bit = n >> 2, k = (n & 3) * 2, r = power && b[k] >> bit & 1, g = power && b[k + 1] >> bit & 1; statusLeds[n](r && g ? ORANGE : r ? RED : g ? GREEN : 0); }

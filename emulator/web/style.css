@@ -26,6 +26,6 @@ section header span { margin-right: auto; font-weight: 600; }
 #help dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 10px 12px; } #help dt { font-family: ui-monospace, monospace; } #help dd { margin: 0; }
 #help p { margin: 10px 12px 12px; color: var(--soft); }
 @media (max-width: 720px) {
-  #tools { left: 6px; right: 6px; justify-content: center; } #volume { display: none; } button { padding: 9px 8px; }
+  #tools { left: 6px; right: 6px; justify-content: center; flex-wrap: wrap; } #volume { display: none; } button { padding: 9px 8px; }
   #status { bottom: auto; top: calc(12px + env(safe-area-inset-top)); max-width: 92vw; }
 }
