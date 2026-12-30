@@ -7,6 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import fat32img
 CB = os.path.join(HERE, '..', 'cbuild')
 APPS = {                                               # name in R8APPS: build output in cbuild/ (skipped when not built)
+    'AGAR': 'agar/out/AGAR.BIN',
     'BLIPPOO': 'blippoo/out/BLIPPOO.BIN',
     'FORTH': 'forth/out/APP.BIN',
     'FREEDOOM': 'doom/out/FREEDOOM.BIN',

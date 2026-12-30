@@ -11,7 +11,7 @@ const browser = await chromium.launch({ channel: "chrome", args: ["--use-angle=m
 const base = join(out, "card.img"), made = await Bun.$`python3 ${E}/mkcard.py --force ${base}`.text();
 const APPS = [...made.matchAll(/R8APPS\/(\w+)\.BIN/g)].map(m => m[1]).sort();     // in the chooser's order
 const strip = (n: number) => 184 + 88.6 * n;                               // positions on the panel photo, in pixels
-const AT: Record<string, [number, number]> = { UP: [1089, 824], DOWN: [1089, 958], ENTER: [1089, 891], EXIT: [1214, 762], PLAY: [1025 + 90.5 * 3, 643], POWER: [1268, 33] };
+const AT: Record<string, [number, number]> = { UP: [1089, 824], DOWN: [1089, 958], ENTER: [1089, 891], EXIT: [1214, 762], STOP: [1025 + 90.5 * 2, 643], PLAY: [1025 + 90.5 * 3, 643], POWER: [1268, 33] };
 
 async function worker(port: number, apps: string[], jobs = JOBS) {
   const card = join(out, `card-${port}.img`); await copyFile(base, card, constants.COPYFILE_FICLONE);
@@ -58,7 +58,8 @@ class Device {
 async function pongBot(d: Device) {
   await d.page.addScriptTag({ type: "module", content: `
     import { FONT6 } from "/font6.js";
-    const px = (x, y) => (r8.lcd[(y >> 3) * 128 + x] ^ r8.lcd[1023]) >> (y & 7) & 1, T = window.pong = { keep: [true, true], hunt: null, seen: [0, 0], px };
+    const back = () => { const [a, b, c] = [896, 906, 1023].map(i => r8.lcd[i]); return a & b | b & c | a & c; };      // the background; the ball covers one at most
+    const px = (x, y) => (r8.lcd[(y >> 3) * 128 + x] ^ back()) >> (y & 7) & 1, T = window.pong = { keep: [true, true], hunt: null, seen: [0, 0], px };
     T.pad = p => { for (let y = 0, n = 0; y < 64; y++) { n = px(p ? 125 : 2, y) ? n + 1 : 0; if (n === 14) return y - 13; } };   // 14 high: not the ball
     T.box = () => { const row = (x, y) => { for (let i = 0; i < 13; i++) if (!px(x + i, y)) return false; return true; };       // the mystery box's corner
       for (let y = 10; y < 51; y++) for (let x = 24; x < 92; x++) if (px(x, y) && px(x, y + 12) && px(x, y + 6) && px(x + 12, y + 6) && row(x, y) && row(x, y + 12)) return [x, y]; };
@@ -100,10 +101,10 @@ const boxes: string[] = [];
 /** player p collects a mystery box and freezes the other, once with each of their two buttons */
 const pongFreeze = (p: 0 | 1, buttons: [string, [number, number]][]) => async (d: Device) => {
   const { T, fader } = await pongBot(d), who = ["left", "right"][p], other = 1 - p;
-  await T(`hunt = ${p}`); 
+  await T(`hunt = ${p}`);
   for (const [name, at] of buttons) {                          // each in a new game, so that nobody wins meanwhile, which ends a freeze
     await d.click([1025 + 90.5 * 4, 546]); await d.click([strip(3), 976]); await T("off = false"); const t0 = Date.now();
-    if (name === buttons[0][0]) { await d.until("PONG: a mystery box appears", async () => await T("box()")); const s = (Date.now() - t0) / 1000; check(`PONG: after ${s.toFixed(1)} s`, s > 9 && s < 12); await d.page.screenshot({ path: join(out, "PONG-box.png") }); }
+    if (name === buttons[0][0]) { await d.until("PONG: a mystery box appears", async () => await T("box()")); const s = (Date.now() - t0) / 1000; check(`PONG: after ${s.toFixed(1)} s`, s > 9 && s < 12, `pads ${await d.eval("r8.pads")}`); await d.page.screenshot({ path: join(out, "PONG-box.png") }); }
     await d.until("PONG: the box is there", async () => await T("box()")); boxes.push(String(await T("box()")));
     await d.until(`PONG: the ${who} player collects a box and their pad lights`, async () => await d.eval("r8.pads") & (p ? 0x80 : 1), 45000);
     await T("off = true"); await fader(0, 64); await fader(7, 64); await d.page.waitForTimeout(300);
@@ -119,6 +120,13 @@ const pongFreeze = (p: 0 | 1, buttons: [string, [number, number]][]) => async (d
 };
 
 const JOBS: Record<string, (d: Device) => Promise<void>> = {
+  AGAR: async d => {
+    await d.until("AGAR: bacteria grow and pads 1-3 light for the living strains", async () => await d.eval("r8.lcd.reduce((n, b) => n + 8 - b.toString(2).replaceAll('0', '').length, 0)") > 700 && (await d.eval("r8.pads") & 7) > 0, 30000);
+    await d.click("STOP"); await d.page.waitForTimeout(3000); const still = await d.eval("r8.lcd.join()"); await d.page.waitForTimeout(1500);
+    check("AGAR: STOP holds the dish still", still === await d.eval("r8.lcd.join()"));
+    await d.eval(`r8.send({ t: "pad", n: 8, v: 90 })`); await d.until("AGAR: a pad works at the brush, also when paused", async () => still !== await d.eval("r8.lcd.join()") && await d.eval("r8.pads") & 128);
+    await d.click("PLAY"); await d.page.waitForTimeout(3000);
+  },
   TESTAPP: async d => {
     await d.until("TESTAPP: starts", t => t.includes("hello from the R8"));
     await d.click("PLAY"); await d.until("TESTAPP: PLAY arrives as key A1", t => t.includes("A1"));

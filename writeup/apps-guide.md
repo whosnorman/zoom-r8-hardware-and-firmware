@@ -5,7 +5,7 @@ How to use what this repository builds, once it is on your card ([Getting starte
 ## What all apps have in common
 
 - **Starting:** TOOL → SD CARD → RUN APP opens the chooser; pick an app and press ENTER.
-- **Leaving:** EXIT in Blippoo, PADTEST and POWERLOG (and in the chooser) restarts the R8 into its normal firmware. The Forth app and the sampler have no panel key for this: type `BYE` on the computer, or switch the R8 off.
+- **Leaving:** EXIT in AGAR, Blippoo, PADTEST, PONG and POWERLOG (and in the chooser) restarts the R8 into its normal firmware. The Forth app and the sampler have no panel key for this: type `BYE` on the computer, or switch the R8 off.
 - **The power switch** works in every app.
 - **Batteries:** the apps read stock's BATTERY setting and follow its cut-off. When the battery is empty they say so and switch off. Blippoo first saves a recording in progress.
 - **Files:** the apps save by creating new files; they never change or delete existing ones. (The Forth app's raw block words, `SD-WRITE` and `SD-WRITES`, are the exception: they write wherever you tell them.) Wait for a save to finish before switching off.
@@ -78,6 +78,53 @@ Shows what the panel sends, for exploring the protocol. The top row shows the pa
 Faders and the regular power readings are left out of the list.
 
 Everything the panel sends is logged with a timestamp. **EXIT twice** within 2 seconds saves the log as `PADnnnn.TXT` in the card's root and restarts; a single EXIT only shows up in the list.
+
+## AGAR
+
+A petri dish. Three strains of bacteria (solid, striped, dotted) spread over it, starve behind their own front, evolve resistance to the antibiotic in the middle, poison each other and are hunted by phages. Every fader changes the biology while it runs.
+
+| Control | Function |
+| --- | --- |
+| Fader 1 FEED | Food seeping into the agar |
+| Fader 2 AGAR | Wet (fast, solid lawns) to dry (small, broken colonies) |
+| Fader 3 WARM | Metabolism: growth, appetite and starvation |
+| Fader 4 DRUG | Antibiotic dose: full in the middle, half beside it, none at the ends |
+| Fader 5 MUTATE | How fast resistance changes, and sectors of another strain |
+| Fader 6 PHAGE | How easily phages infect, and how many a burst cell releases |
+| Fader 7 WAR | How strongly the strains poison each other |
+| Fader 8 SWARM | How much hungry cells crawl towards food |
+| MASTER | Tempo, 2 to 17 steps a second |
+| Wheel | Swirl the dish |
+| Pads 1–8 | At the brush, harder = larger: strain A, B, C, food, antibiotic, phage, UV, scrape |
+| Cursor keys, ENTER | Move the brush; repeat the last pad |
+| PLAY, STOP, REW | Run, pause, fresh plate |
+| F1–F5 | Show cells, food, antibiotic, phage, resistance |
+| Keys under the screen | Contrast down, contrast up, reverse the screen, processor load |
+| Status keys | Show that fader's name and value |
+| EXIT | Restart into the normal R8 firmware |
+
+The status lights show how busy each fader's process is: off, green, orange, red. Pads 1–3 are lit while their strain lives. The dish can be nearly empty for some seconds after a crash; a strain that dies out comes back as a spore.
+
+## PONG
+
+Pong for two. The players sit at the R8's left and right ends, facing each other. First to 11 wins.
+
+| Control | Function |
+| --- | --- |
+| Fader 1 | The left player's paddle |
+| Fader 8, or the wheel | The right player's paddle; whichever moved last steers |
+| Keys under the screen, any time | Light ball on a dark screen, or the reverse |
+| Any other key or pad | Start a game |
+| MARK/CLEAR (F5) | Back to the start screen at 0:0 |
+| EXIT | Restart into the normal R8 firmware |
+
+**Freeze bullets.** Every 10 seconds, if there isn't one already, a mystery box appears at a random place between the paddles. Whoever hit the ball last when it touches the box gets one freeze bullet, shown next to their score and by a lit pad. It flies straight across at twice the ball's speed. A paddle it hits blinks and can't move for 2 seconds, but still returns the ball.
+
+| Fire | Left player | Right player |
+| --- | --- | --- |
+| Button | ON/OFF 1 (input 1) or the KICK pad | the TOM2 pad, ENTER or EFFECT |
+
+The ball leaves at an angle set by where it meets the paddle, and speeds up with every hit.
 
 ## POWERLOG
 
