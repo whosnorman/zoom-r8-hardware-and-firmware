@@ -15,7 +15,6 @@ APPS = {                                               # name in R8APPS: build o
     'PONG': 'pong/out/PONG.BIN',
     'POWERLOG': 'powerlog/out/POWERLOG.BIN',
     'SAMPLER': 'sampler/out/SAMPLER.BIN',
-    'TESTAPP': 'testapp/out/TESTAPP.BIN',
 }
 LOOPS = {                                              # name in ZOOM_R8/LOOP: eight or fewer notes in Hz (0 = rest), decay per second
     'BASS': ([55, 55, 82.4, 55, 65.4, 55, 73.4, 82.4], 6),

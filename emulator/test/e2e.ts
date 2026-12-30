@@ -127,13 +127,6 @@ const JOBS: Record<string, (d: Device) => Promise<void>> = {
     await d.eval(`r8.send({ t: "pad", n: 8, v: 90 })`); await d.until("AGAR: a pad works at the brush, also when paused", async () => still !== await d.eval("r8.lcd.join()") && await d.eval("r8.pads") & 128);
     await d.click("PLAY"); await d.page.waitForTimeout(3000);
   },
-  TESTAPP: async d => {
-    await d.until("TESTAPP: starts", t => t.includes("hello from the R8"));
-    await d.click("PLAY"); await d.until("TESTAPP: PLAY arrives as key A1", t => t.includes("A1"));
-    await d.eval(`r8.send({ t: "wheel", d: 5 })`); await d.until("TESTAPP: the wheel counts to 5", t => /wheel:\s*5/.test(t));
-    await d.click("EXIT"); await d.until("TESTAPP: EXIT restarts into the chooser", t => t.includes(`1/${APPS.length}`));
-    for (let i = 0; i < APPS.indexOf("TESTAPP"); i++) await d.click("DOWN"); await d.click("ENTER"); await d.until("TESTAPP: starts again", t => t.includes("hello from the R8"));
-  },
   FORTH: async d => {
     await d.until("FORTH: the USB console connects", async () => (await d.eval("r8.serial")).includes("R8 Forth"));
     await d.eval(`r8.send({ t: "serial", s: ": sq dup * ; 12 sq .\\r" })`);
@@ -144,7 +137,7 @@ const JOBS: Record<string, (d: Device) => Promise<void>> = {
     const before = await d.eval("r8.lcdText"); await d.click([strip(2), 976]); await d.until("PADTEST: a pad hit shows", t => t !== before);
   },
   PONG: pong,
-  POWERLOG: async d => { await d.until("POWERLOG: starts", t => t.includes("POWER LOG")); },
+  POWERLOG: async d => { await d.until("POWERLOG: starts", t => t.includes("POWER LOG")); await d.click("EXIT"); await d.click("EXIT"); await d.until("POWERLOG: EXIT twice restarts into the chooser", t => t.includes(`1/${APPS.length}`)); },
   SAMPLER: async d => { await d.until("SAMPLER: lists the loops on the card", t => t.includes("BASS.WAV") && t.includes("TICK.WAV")); await d.eval(`r8.send({ t: "fader", n: 0, v: 100 })`); await d.soundOk("SAMPLER"); },
   BLIPPOO: async d => { await d.until("BLIPPOO: starts", t => t.startsWith("BLIPPOO")); await d.soundOk("BLIPPOO"); },
   FREEDOOM: async d => {
