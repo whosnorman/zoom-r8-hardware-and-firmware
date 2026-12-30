@@ -25,7 +25,7 @@ done
 "$CGT/bin/cl6x" $FONTDEF $FLAGS --diag_warning=225 -DCMAP256 -DFEATURE_SOUND -Icompat -I"$CGT/include" -Ir8 -I$E -I../synth -I../forth \
     --obj_directory=out --asm_directory=out -k \
     entry.asm vectors.asm strasg.asm ../synth/hw.c ../synth/lcd.c ../synth/panel.c ../synth/battery.c ../forth/sd.c ../forth/fat.c ../r8lib.c \
-    r8/boot.c r8/snd.c r8/mus.c r8/blit.c r8/plat.c r8/libc.c $(for f in $ENGINE; do printf 'out/%s.obj ' $f; done) \
+    r8/boot.c r8/snd.c r8/mus.c r8/blit.c r8/lines.c r8/plat.c r8/libc.c $(for f in $ENGINE; do printf 'out/%s.obj ' $f; done) \
     -z l2.cmd --library=../out/r8rts.lib -o out/freedoom.out -m out/freedoom.map
 "$CGT/bin/dis6x" out/freedoom.out > out/freedoom.dis
 if grep -qE "\.fphead|SPLOOP" out/freedoom.dis; then echo "error: compact instructions or SPLOOP" >&2; exit 1; fi

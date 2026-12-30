@@ -33,7 +33,7 @@ void con_line(const char *s)
     while (s[c] && s[c] != '\n' && c < 21) { lines[6][c] = s[c]; c++; }
     lines[6][c] = 0;
     for (int i = 0; i < 7; i++) con_row(1 + i, lines[i], 0);
-    lcd_flush();
+    dm_flush();
 }
 
 /* ---- the power switch (as in every app): GP8[12] = on, GP7[0] holds the power */
@@ -76,7 +76,7 @@ void con_fatal(const char *title, const char *msg)
         l[c] = 0; con_row(r, l, 0);
     }
     con_row(7, "EXIT: back to the R8", 0);
-    lcd_flush();
+    dm_flush();
     u32 rd = dm_keyq_w;
     for (;;) {
         panel_poll(); dm_power_check();
@@ -91,7 +91,7 @@ static void bar(u32 done, u32 total)
 {
     u32 w = (u32)((unsigned long long)done * 120 / total);
     for (u32 x = 0; x < 128; x++) fb[4 * 128 + x] = x < 4 || x >= 124 ? 0 : x - 4 < w ? 0x7E : x == 4 || x == 123 ? 0x7E : 0x42;
-    lcd_mark(4); lcd_flush();
+    lcd_mark(4); dm_flush();
 }
 void dm_load_wad(void)                 /* (not static: the simulator test replaces it) */
 {
@@ -127,9 +127,9 @@ int main(void)
     battery_init();
     psc_enable(PSC1, 3); psc_enable(PSC1, 10); psc_enable(PSC1, 13);
     pinmux_stock();
-    lcd_init();
+    lcd_init(); lcd_contrast(LCD_CONTRAST_STOCK[4]);        /* stock's default setting, 5 */
     for (int r = 0; r < 8; r++) con_row(r, "", 0);
-    con_row(0, "FREEDOOM", 1); lcd_flush();
+    con_row(0, "FREEDOOM", 1); dm_flush();
     dm_load_wad();
     for (int r = 1; r < 8; r++) con_row(r, "", 0);
     panel_raw = raw;

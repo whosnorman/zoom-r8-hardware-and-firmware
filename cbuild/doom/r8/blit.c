@@ -28,6 +28,14 @@ void dm_palette(const u8 *rgb, int curve)
    is stretched to the full range before dithering, so a dark room and a bright one both use both pixel levels. */
 static u8 lum[64 * 128];
 static s32 lo_s, hi_s = 255 << 4;       /* smoothed limits, 4 fraction bits */
+int dm_invert = 1;                          /* bright parts of the picture are dark pixels, text is light on dark */
+void dm_flush(void)
+{
+    u32 *w = (u32 *)fb, m = dm_invert ? 0xFFFFFFFFu : 0;
+    for (int i = 0; i < 256; i++) w[i] ^= m;                /* only while it is sent: fb itself is never inverted */
+    lcd_flush();
+    for (int i = 0; i < 256; i++) w[i] ^= m;
+}
 int dm_sharp = 5;                           /* edge emphasis, in eighths (0 = none) */
 void dm_blit(const u8 *src)
 {

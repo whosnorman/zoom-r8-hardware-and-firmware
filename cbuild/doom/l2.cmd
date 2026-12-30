@@ -19,15 +19,15 @@ SECTIONS
         .text:entry
         .vecs   ALIGN(1024)
         .l2text  { hw.obj(.text) lcd.obj(.text) panel.obj(.text) battery.obj(.text) sd.obj(.text) fat.obj(.text)
-                   r8lib.obj(.text) boot.obj(.text) snd.obj(.text) mus.obj(.text) blit.obj(.text) r_draw.obj(.text) }
+                   r8lib.obj(.text) boot.obj(.text) snd.obj(.text) mus.obj(.text) blit.obj(.text) lines.obj(.text) r_draw.obj(.text) }
         .l2const { hw.obj(.const) lcd.obj(.const) panel.obj(.const) battery.obj(.const) sd.obj(.const) fat.obj(.const)
-                   boot.obj(.const) snd.obj(.const) mus.obj(.const) blit.obj(.const) }
+                   boot.obj(.const) snd.obj(.const) mus.obj(.const) blit.obj(.const) lines.obj(.const) }
         .l2data  { hw.obj(.fardata) lcd.obj(.fardata) panel.obj(.fardata) battery.obj(.fardata) sd.obj(.fardata)
-                   fat.obj(.fardata) boot.obj(.fardata) snd.obj(.fardata) mus.obj(.fardata) blit.obj(.fardata) }
+                   fat.obj(.fardata) boot.obj(.fardata) snd.obj(.fardata) mus.obj(.fardata) blit.obj(.fardata) lines.obj(.fardata) }
         GROUP : RUN_START(__r8_bss_start), RUN_END(__r8_bss_end)
         {
             .l2bss { hw.obj(.far) lcd.obj(.far) panel.obj(.far) battery.obj(.far) sd.obj(.far) fat.obj(.far)
-                     boot.obj(.far) snd.obj(.far) mus.obj(.far) blit.obj(.far) }
+                     boot.obj(.far) snd.obj(.far) mus.obj(.far) blit.obj(.far) lines.obj(.far) }
         }
     }
     GROUP > DDR

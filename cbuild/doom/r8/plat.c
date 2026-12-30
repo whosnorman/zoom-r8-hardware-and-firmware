@@ -74,7 +74,7 @@ void I_Quit(void)
 {
     snd_stop();
     for (int r = 0; r < 8; r++) con_row(r, "", 0);
-    con_row(3, "   back to the R8...", 0); lcd_flush();
+    con_row(3, "   back to the R8...", 0); dm_flush();
     delay_us(300000);
     r8_restart();
 }
@@ -233,19 +233,21 @@ static int text_menu(void)                      /* 0: not a menu this can show (
     return 1;
 }
 
+static enum { LINES, INVERTED, NORMAL } view;   /* F1: the picture of the level; the first two are light on dark */
 void I_FinishUpdate(void)
 {
     int curve = (fader_known & (1u << 7)) ? fader[7] : 40;     /* fader 8: brightness */
     if (curve != pal_curve || pal_dirty) { pal_curve = curve; pal_dirty = 0; dm_palette(pal, curve); }
     if (fader_known & (1u << 8)) snd_master(fader[8] * 2);     /* MASTER: volume */
-    if (fader_known & (1u << 6)) dm_sharp = fader[6] / 8;      /* fader 7: edge emphasis, 0..15 eighths */
+    if (fader_known & (1u << 6)) { dm_sharp = fader[6] / 8; dm_detail = fader[6]; }    /* fader 7: edge emphasis, or the lines' detail */
     if (menuactive && text_menu()) {
         /* drawn as text */
     } else {
-        dm_blit(I_VideoBuffer);
+        if (view == LINES && gamestate == GS_LEVEL && !automapactive && !menuactive) dm_lines();
+        else dm_blit(I_VideoBuffer);
         hud();
     }
-    lcd_flush();
+    dm_flush();
     dm_frames++;
     dm_power_check();
 }
@@ -295,6 +297,7 @@ void I_GetEvent(void)
 {
     while (key_rd != dm_keyq_w) {
         u16 k = dm_keyq[key_rd++ & 63];
+        if (k == (0x8A << 8 | 3)) { view = view == LINES ? INVERTED : view == INVERTED ? NORMAL : LINES; dm_invert = view != NORMAL; }    /* F1 */
         for (unsigned i = 0; i < sizeof KEYMAP / sizeof KEYMAP[0]; i++)
             if (KEYMAP[i].st == (k >> 8)) {
                 int down = (k & 0xFF) == 3;

@@ -46,9 +46,15 @@ void mus_advance(int frames);               /* (the mixer's) */
 int  mus_frame(s32 *l, s32 *r);
 
 /* blit.c */
+extern int dm_invert;                      /* 1: the whole LCD inverted (the default) */
+void dm_flush(void);                        /* send fb to the LCD, inverted if dm_invert */
 extern int dm_sharp;                       /* edge emphasis in eighths (0 = none, default 5) */
 void dm_palette(const u8 *rgb, int curve);  /* 256 x (r, g, b); curve 0 (as is) .. 127 (much brighter) */
 void dm_blit(const u8 *src);                /* 320 x 200, 8-bit -> fb (128 x 64, dithered) */
+
+/* lines.c */
+extern int dm_detail;                      /* 0..127: how much of the level gets lines */
+void dm_lines(void);                        /* the level the engine has just drawn, as lines -> fb */
 
 /* plat.c (DDR) */
 extern volatile u32 dm_frames;
