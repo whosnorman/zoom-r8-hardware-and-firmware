@@ -1,15 +1,15 @@
 #!/bin/sh
-# Build the FREEDOOM app: the open-source engine (vendor/doomgeneric, GPL-2, fetched by fetch.sh and compiled
+# Build the FREEDOOM app: the open-source engine (engine/doomgeneric, GPL-2, compiled
 # unchanged) with our R8 platform layer (r8/). Output: out/FREEDOOM.BIN (R8APPS/FREEDOOM.BIN on the card).
 # The game data, vendor/freedoom1.wad, goes on the card as DOOM/FREEDOOM.WAD.
 set -e
 cd "$(dirname "$0")"
 CGT=${CGT:-/Applications/ti/ti-cgt-c6000_8.5.0.LTS}
 . ../font.sh
-[ -d vendor/doomgeneric/doomgeneric ] || ./fetch.sh
+[ -f vendor/freedoom1.wad ] || ./fetch.sh
 mkdir -p out
 [ -f ../out/r8rts.lib ] || ../build_rts.sh
-E=vendor/doomgeneric/doomgeneric
+E=engine/doomgeneric
 FLAGS="-mv6740 --abi=eabi --c99 -O2 --mem_model:data=far --mem_model:const=far --no_compress --disable:sploop --interrupt_threshold=1000 --display_error_number"
 ENGINE="dummy am_map doomdef doomstat dstrings d_event d_items d_iwad d_loop d_main d_mode d_net f_finale f_wipe g_game
  hu_lib hu_stuff info i_cdmus i_endoom i_joystick i_scale i_sound i_timer memio m_argv m_bbox m_cheat m_config m_controls

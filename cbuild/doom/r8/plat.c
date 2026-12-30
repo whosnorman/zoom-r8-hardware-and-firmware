@@ -1,6 +1,6 @@
 /* FREEDOOM app, the engine's platform layer (DDR): what the engine's i_system, i_video, i_input and sound driver
    files provide on other systems, on the R8's drivers (boot.c, snd.c, blit.c). The engine source itself is used
-   unchanged (cbuild/doom/vendor, fetched by fetch.sh; GPL-2). */
+   unchanged (cbuild/doom/engine; GPL-2). */
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>

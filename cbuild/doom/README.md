@@ -3,18 +3,30 @@
 An app (way 4 in the writeup, section 7) that runs the open-source Doom engine with the Freedoom game data on the
 R8's 128 × 64 LCD, with sound effects on the headphones and line out.
 
-- **Engine:** [doomgeneric](https://github.com/ozkl/doomgeneric), GPL-2, compiled unchanged. `fetch.sh` downloads it
-  into `vendor/`; it is not part of this repository.
+- **Engine:** [doomgeneric](https://github.com/ozkl/doomgeneric), GPL-2, compiled unchanged. Its source is in
+  `engine/` with its licence (`engine/ORIGIN.md` says which version).
 - **Game data:** [Freedoom](https://freedoom.github.io) 0.13.0, phase 1 (`freedoom1.wad`), a free data set with its
-  own art, levels and sounds, under a BSD-style licence. Also fetched, not included.
+  own art, levels and sounds, under a BSD-style licence. It is 28 MB and not stored in this repository: `fetch.sh`
+  downloads it into `vendor/` (see "Getting the game data" below).
 - **Our part:** `r8/` (the platform layer and a small C library), `l2.cmd`, `entry.asm`, `vectors.asm`,
   `strasg.asm`. Because they are linked with the GPL engine, a built `FREEDOOM.BIN` is covered by the GPL-2.
 
 ## Build and install
 
 ```sh
-./cbuild/doom/build.sh                 # fetches on the first run; writes cbuild/doom/out/FREEDOOM.BIN
+./cbuild/doom/build.sh                 # downloads the game data on the first run; writes cbuild/doom/out/FREEDOOM.BIN
 ```
+
+### Getting the game data
+
+`build.sh` runs `fetch.sh` when `vendor/freedoom1.wad` is missing. To get it by hand instead:
+
+1. Download `freedoom-0.13.0.zip` from the Freedoom project's release page:
+   <https://github.com/freedoom/freedoom/releases/tag/v0.13.0> (the project's site is <https://freedoom.github.io>).
+2. Take `freedoom1.wad` out of the archive and put it at `cbuild/doom/vendor/freedoom1.wad` (keep `COPYING.txt`
+   next to it).
+3. Check it: `shasum -a 256 cbuild/doom/vendor/freedoom1.wad` must print
+   `7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d`.
 
 On the card: `R8APPS/FREEDOOM.BIN`, and the data as `DOOM/FREEDOOM.WAD` (a copy of `vendor/freedoom1.wad`).
 Start it from TOOL → SD CARD → RUN APP. The data file (28 MB) is read into memory first, which takes a few seconds.

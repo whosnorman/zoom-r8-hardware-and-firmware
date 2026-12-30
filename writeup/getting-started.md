@@ -36,6 +36,8 @@ cp /path/to/R8SYS.BIN fw/R8SYS.BIN
 shasum -a 256 fw/R8SYS.BIN        # must start with 6e4bf64e
 ```
 
+Zoom publishes the firmware on the R8's support page: <https://zoomcorp.com/en/us/digital-mixer-multi-track-recorders/multi-track-recorders/r8/r8-support/>. Download the version 1.17 system software there and take `R8SYS.BIN` from the archive.
+
 Git ignores `fw/`. The launcher is a patch of this file, and a few tests read it. The apps and utilities don't need it.
 
 ## 3. Build the launcher firmware
@@ -65,6 +67,8 @@ for a in chooser forth sampler blippoo padtest powerlog utils; do ./cbuild/$a/bu
 | `cbuild/utils/out/*.BIN` | `R8UTILS/` (any you want: FILEINFO, VARISPD, TONETEST, REAMP, BATTINFO, KEYLOG, HELLO, LISTDIAG) |
 
 Each script fails loudly if the compiler emits instructions our loader and simulator don't handle (compact instructions or SPLOOP).
+
+**Optional: the FREEDOOM app.** `./cbuild/doom/build.sh` builds a game app from the open-source engine in `cbuild/doom/engine/` (GPL-2). The game data is not in the repository: it is Freedoom 0.13.0, a free data set, and the build downloads it on its first run. To get it by hand, download `freedoom-0.13.0.zip` from <https://github.com/freedoom/freedoom/releases/tag/v0.13.0> (the project's site is <https://freedoom.github.io>), put its `freedoom1.wad` at `cbuild/doom/vendor/freedoom1.wad`, and check that `shasum -a 256` of it starts with `7323bcc1`. On the card the app goes to `R8APPS/FREEDOOM.BIN` and the data file to `DOOM/FREEDOOM.WAD`. `cbuild/doom/README.md` has the controls.
 
 **Optional: the stock font.** The apps use a 5×7 font of our own. If you prefer the R8's own font, build with `FONT=stock` (for example `FONT=stock ./cbuild/forth/build.sh`): it copies the font out of your `fw/R8SYS.BIN`. Those binaries then contain Zoom's font data, so keep them for your own use and don't share them. The simulator tests read the screen with our font, so run them on default builds.
 

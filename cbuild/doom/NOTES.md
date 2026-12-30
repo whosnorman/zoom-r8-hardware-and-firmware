@@ -28,7 +28,8 @@ cd tools && python3 test_freedoom.py > out/test-logs/test_freedoom.log 2>&1   # 
 ```
 
 - Pass `CGT=...` to every build **and** to `tools/run_tests.py` (`test_sim674` looks for `dis6x` there).
-- `./cbuild/doom/fetch.sh` fetches the pinned engine source and the data file into `vendor/` (git-ignored).
+- The engine source is in the repository (`cbuild/doom/engine/`, see `engine/ORIGIN.md`). `./cbuild/doom/fetch.sh`
+  downloads only the data file, into `vendor/` (git-ignored); the build runs it when the file is missing.
 - Look at the PNGs after a run: the checks cannot judge legibility.
 
 ## What was learned
